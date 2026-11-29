@@ -9,8 +9,8 @@ CREATE TABLE `users` (
     `email_verified_at` TIMESTAMP NULL DEFAULT NULL,
     `password` VARCHAR(255) NOT NULL,
     `remember_token` VARCHAR(100) NULL DEFAULT NULL,
-    `role` VARCHAR(20) DEFAULT 'user', -- 'admin' o 'user'
-    `status` VARCHAR(20) DEFAULT 'activa', -- activa, suspendida, eliminada
+    `role` VARCHAR(20) DEFAULT 'user',
+    `status` VARCHAR(20) DEFAULT 'activa',
     `consent_accepted_at` DATETIME NULL DEFAULT NULL,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL
@@ -20,7 +20,7 @@ CREATE TABLE `users` (
 CREATE TABLE `categories` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(50) UNIQUE NOT NULL,
-    `type` VARCHAR(20) NULL, -- Opcional: para definir si es ingreso o gasto
+    `type` VARCHAR(20) NULL, 
     `is_active` BOOLEAN DEFAULT TRUE,
     `sort_order` INT DEFAULT 0,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
@@ -32,12 +32,12 @@ CREATE TABLE `movements` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
     `category_id` BIGINT UNSIGNED NOT NULL,
-    `type` VARCHAR(20) NOT NULL, -- ingreso o gasto
+    `type` VARCHAR(20) NOT NULL, 
     `amount` DECIMAL(12,2) NOT NULL,
     `movement_date` DATE NOT NULL,
     `merchant` VARCHAR(100) NULL,
     `description` VARCHAR(255) NULL,
-    `source` VARCHAR(20) NOT NULL, -- manual, texto, voz
+    `source` VARCHAR(20) NOT NULL,
     `raw_message` TEXT NULL,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE `budgets` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
     `category_id` BIGINT UNSIGNED NOT NULL,
-    `month` VARCHAR(7) NOT NULL, -- Formato: YYYY-MM
+    `month` VARCHAR(7) NOT NULL,
     `amount_limit` DECIMAL(12,2) NOT NULL,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE `budgets` (
 CREATE TABLE `savings_goals` (
     `id` BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     `user_id` BIGINT UNSIGNED NOT NULL,
-    `month` VARCHAR(7) NOT NULL, -- Formato: YYYY-MM
+    `month` VARCHAR(7) NOT NULL, 
     `target_amount` DECIMAL(12,2) NOT NULL,
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
@@ -151,25 +151,3 @@ ALTER TABLE `movements`
 
 
 ALTER TABLE `movements` ADD INDEX `movements_user_date_index` (`user_id`, `movement_date`);
-
-ALTER TABLE `movements`
-    ADD COLUMN `recurring_id` BIGINT UNSIGNED NULL,
-    ADD COLUMN `recurring_period` VARCHAR(7) NULL;
-
-ALTER TABLE `movements`
-    ADD UNIQUE KEY `movements_recurring_unique` (`recurring_id`, `recurring_period`);
-
-ALTER TABLE `movements`
-    ADD INDEX `movements_user_date_index` (`user_id`, `movement_date`);
-
-ALTER TABLE `movements` ADD COLUMN `recurring_period` VARCHAR(7) NULL;
-
-
---Eliminar la llave foránea que apunta a la tabla equivocada
-ALTER TABLE movements DROP FOREIGN KEY fk_movements_recurring;
-
---Crear la llave foránea apuntando a recurring_items
-ALTER TABLE movements 
-ADD CONSTRAINT fk_movements_recurring 
-FOREIGN KEY (recurring_id) REFERENCES recurring_items(id) 
-ON DELETE SET NULL;
